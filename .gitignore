@@ -13,6 +13,10 @@ __pycache__/
 .venv/
 venv/
 
+# Personal working logs (only for writing the report, not part of the submission)
+workflow_log.md
+results/experiment_log_exp2_exp3.tex
+
 # Notebooks / editors
 .ipynb_checkpoints/
 .DS_Store

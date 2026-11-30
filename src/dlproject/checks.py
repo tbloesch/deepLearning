@@ -58,19 +58,21 @@ def check_class_distribution(dataset, class_names, split_name='dataset'):
     values = [counts[i] for i in sorted(counts.keys())]
     total  = sum(values)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
-
-    # Bar chart
-    bars = ax1.bar(names, values, color='steelblue', edgecolor='white')
-    ax1.set_title(f'Class distribution — {split_name}')
-    ax1.set_ylabel('Number of images')
-    for bar, val in zip(bars, values):
-        ax1.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.5,
-                 str(val), ha='center', va='bottom', fontsize=10)
-
-    # Pie chart showing balance
-    ax2.pie(values, labels=names, autopct='%1.1f%%', startangle=90)
-    ax2.set_title('Class balance')
+    # Horizontal bars: long breed names fit on the y-axis without overlapping.
+    # Classes keep their label order, so plots of train/val/test can be compared.
+    fig, ax = plt.subplots(figsize=(7, 0.45 * len(names) + 1))
+    ax.barh(names, values, color='#2a78d6', height=0.6)
+    ax.invert_yaxis()                                   # first class on top
+    ax.set_title(f'Class distribution: {split_name}, {total} images', loc='left')
+    ax.set_xlabel('Number of images')
+    ax.set_xlim(0, max(values) * 1.25)                  # room for the labels
+    for i, val in enumerate(values):
+        ax.text(val + max(values) * 0.01, i, f'{val} ({val / total:.1%})',
+                va='center', fontsize=9, color='#333333')
+    ax.xaxis.grid(True, color='#e5e5e5')
+    ax.set_axisbelow(True)
+    for side in ['top', 'right']:
+        ax.spines[side].set_visible(False)
 
     plt.tight_layout()
     plt.show()
