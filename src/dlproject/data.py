@@ -1,5 +1,6 @@
 """Downloading the dataset and building datasets / dataloaders."""
 import zipfile
+from functools import partial
 from pathlib import Path
 
 import torch
@@ -25,9 +26,30 @@ def download_data(data_dir=DATA_DIR, file_id=DATA_FILE_ID):
     print('Dataset ready.')
     return data_dir
 
+def add_gaussian_noise(x, level):
+    """ x: image tensor with pixels in [0,1], shape (3, H, W)"""
+    noise = torch.randn_like(x) * level
+    x_noisy = x + noise
+    return x_noisy.clamp(0, 1)
 
-def get_transform(flip=False, crop=False, jitter=False):
-    """Return a composed transform with optional random crop, flip, and color jitter."""
+def add_salt_and_pepper_noise(x, level):
+    """Set a fraction `level` of the pixel positions to black (0) or white (1)."""
+    _, h, w = x.shape
+    hit = torch.rand(1, h, w) < level       # which pixels are hit
+    salt = torch.rand(1, h, w) < 0.5        # white or black, 50/50
+    x = torch.where(hit & salt, 1.0, x)
+    x = torch.where(hit & ~salt, 0.0, x)
+    return x
+
+NOISE_FUNCTIONS = {"gaussian": add_gaussian_noise, "saltpepper": add_salt_and_pepper_noise}
+
+def get_transform(flip=False, crop=False, jitter=False, noise=None, noise_level=0.0):
+    """Return a composed transform with optional random crop, flip, and color jitter. 
+    Noise ("gaussian" or "saltpepper") and noise_level are only for test-time robustness
+    evaluation. The noise is added to pixels in [0, 1], before normalisation."""
+    if noise is not None and noise not in NOISE_FUNCTIONS:
+        raise ValueError(f"Unknown noise: {noise}. Choose from {list(NOISE_FUNCTIONS)}")
+
     steps = []
     
     if crop:
@@ -41,6 +63,8 @@ def get_transform(flip=False, crop=False, jitter=False):
         steps.append(transforms.ColorJitter(brightness=0.2, contrast=0.2))
 
     steps.append(transforms.ToTensor())
+    if noise is not None and noise_level > 0:
+        steps.append(transforms.Lambda(partial(NOISE_FUNCTIONS[noise], level=noise_level)))
     steps.append(transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD))
     return transforms.Compose(steps)
 
