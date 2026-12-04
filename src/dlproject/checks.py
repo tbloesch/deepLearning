@@ -12,10 +12,6 @@ from .utils import dataset_labels, denormalise, list_images
 
 
 def visualise_samples(dataset, class_names, n_per_class=4):
-    """
-    Show n_per_class examples from each class.
-    The most important sanity check — do the images and labels look right?
-    """
     n_classes = len(class_names)
     fig, axes = plt.subplots(
         n_classes, n_per_class,
@@ -36,7 +32,6 @@ def visualise_samples(dataset, class_names, n_per_class=4):
             ax  = axes[row][col]
             img = denormalise(dataset[idx][0]).permute(1, 2, 0).numpy()
             ax.imshow(img)
-            # Hide ticks and frame but keep the y-label (axis('off') would hide it too)
             ax.set_xticks([]); ax.set_yticks([])
             for spine in ax.spines.values():
                 spine.set_visible(False)
@@ -49,23 +44,17 @@ def visualise_samples(dataset, class_names, n_per_class=4):
 
 
 def check_class_distribution(dataset, class_names, split_name='dataset'):
-    """
-    Plot the number of images per class.
-    Large imbalances will bias the model towards the majority class.
-    """
     counts = Counter(dataset_labels(dataset))
     names  = [class_names[i] for i in sorted(counts.keys())]
     values = [counts[i] for i in sorted(counts.keys())]
     total  = sum(values)
 
-    # Horizontal bars: long breed names fit on the y-axis without overlapping.
-    # Classes keep their label order, so plots of train/val/test can be compared.
     fig, ax = plt.subplots(figsize=(7, 0.45 * len(names) + 1))
     ax.barh(names, values, color='#2a78d6', height=0.6)
-    ax.invert_yaxis()                                   # first class on top
+    ax.invert_yaxis()
     ax.set_title(f'Class distribution: {split_name}, {total} images', loc='left')
     ax.set_xlabel('Number of images')
-    ax.set_xlim(0, max(values) * 1.25)                  # room for the labels
+    ax.set_xlim(0, max(values) * 1.25)                  
     for i, val in enumerate(values):
         ax.text(val + max(values) * 0.01, i, f'{val} ({val / total:.1%})',
                 va='center', fontsize=9, color='#333333')
@@ -88,14 +77,9 @@ def check_class_distribution(dataset, class_names, split_name='dataset'):
 
 
 def check_image_sizes(image_dir, sample_size=200):
-    """
-    Check the distribution of original image sizes before resizing.
-    Extreme size variation can indicate mixed data sources or quality issues.
-    """
     widths, heights = [], []
     image_files = list_images(image_dir)
 
-    # Sample a subset for speed
     sampled = random.sample(image_files, min(sample_size, len(image_files)))
 
     for path in sampled:
@@ -159,10 +143,6 @@ def check_tensor_stats(loader, n_batches=5):
 
 
 def check_split(train_dataset, val_dataset, class_names):
-    """
-    Verify the train/val split looks reasonable.
-    The split should be consistent across classes.
-    """
     train_counts = Counter(dataset_labels(train_dataset))
     val_counts   = Counter(dataset_labels(val_dataset))
 
@@ -187,11 +167,6 @@ def check_split(train_dataset, val_dataset, class_names):
 
 
 def find_corrupt_images(image_dir):
-    """
-    Scan for images that cannot be opened.
-    Corrupt images will crash training with cryptic errors.
-    Run this once before you start training.
-    """
     image_files = list_images(image_dir)
     corrupt = []
     for path in image_files:
@@ -212,23 +187,6 @@ def find_corrupt_images(image_dir):
 
 def find_train_val_duplicates(train_dataset, val_dataset, device=None,
                               threshold=0.95, batch_size=32):
-    """
-    Find likely duplicate images across training and validation datasets.
-
-    Why? A validation image that also appears in the training set makes
-    validation accuracy misleading.
-
-    How? A pretrained ResNet-18 extracts one feature vector per image. Pairs
-    with cosine similarity at or above `threshold` are returned for manual
-    review. A high threshold is intentionally used because similar is not
-    necessarily identical: augmentation, compression, or resizing can change
-    pixel values.
-
-    Note that this is just one type of train/val data leakage — there are many
-    other ways to leak information. For example, if the validation set contains
-    images of the same objects (e.g., patients) as the training set, the model
-    may perform well on validation but fail to generalize to new objects.
-    """
     from torchvision.models import resnet18, ResNet18_Weights
     import torch.nn.functional as F
 

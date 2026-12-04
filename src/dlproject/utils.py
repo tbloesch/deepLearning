@@ -16,7 +16,6 @@ def denormalise(tensor, mean=IMAGENET_MEAN, std=IMAGENET_STD):
 
 
 def list_images(image_dir):
-    """All image files below image_dir (case-insensitive extension match)."""
     return [p for p in Path(image_dir).rglob('*') if p.suffix.lower() in IMAGE_EXTENSIONS]
 
 

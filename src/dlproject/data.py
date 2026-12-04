@@ -12,7 +12,6 @@ from .config import (BATCH_SIZE, DATA_DIR, DATA_FILE_ID, IMAGE_SIZE,
 
 
 def download_data(data_dir=DATA_DIR, file_id=DATA_FILE_ID):
-    """Download and extract the dataset from Google Drive (skipped if it already exists)."""
     data_dir = Path(data_dir)
     if data_dir.exists():
         print(f'Dataset already present at {data_dir}/')
@@ -27,13 +26,11 @@ def download_data(data_dir=DATA_DIR, file_id=DATA_FILE_ID):
     return data_dir
 
 def add_gaussian_noise(x, level):
-    """ x: image tensor with pixels in [0,1], shape (3, H, W)"""
     noise = torch.randn_like(x) * level
     x_noisy = x + noise
     return x_noisy.clamp(0, 1)
 
 def add_salt_and_pepper_noise(x, level):
-    """Set a fraction `level` of the pixel positions to black (0) or white (1)."""
     _, h, w = x.shape
     hit = torch.rand(1, h, w) < level       # which pixels are hit
     salt = torch.rand(1, h, w) < 0.5        # white or black, 50/50
@@ -44,9 +41,6 @@ def add_salt_and_pepper_noise(x, level):
 NOISE_FUNCTIONS = {"gaussian": add_gaussian_noise, "saltpepper": add_salt_and_pepper_noise}
 
 def get_transform(flip=False, crop=False, jitter=False, noise=None, noise_level=0.0):
-    """Return a composed transform with optional random crop, flip, and color jitter. 
-    Noise ("gaussian" or "saltpepper") and noise_level are only for test-time robustness
-    evaluation. The noise is added to pixels in [0, 1], before normalisation."""
     if noise is not None and noise not in NOISE_FUNCTIONS:
         raise ValueError(f"Unknown noise: {noise}. Choose from {list(NOISE_FUNCTIONS)}")
 
@@ -70,7 +64,6 @@ def get_transform(flip=False, crop=False, jitter=False, noise=None, noise_level=
 
 
 def get_datasets(data_dir=DATA_DIR, train_transform=None, val_transform=None):
-    """Return (train_dataset, val_dataset) as ImageFolder datasets."""
     data_dir = Path(data_dir)
     train_transform = train_transform or get_transform()
     val_transform = val_transform or get_transform()
@@ -89,14 +82,12 @@ def get_loader(dataset, batch_size=BATCH_SIZE, shuffle=True, num_workers=NUM_WOR
     )
 
 def get_test_dataset(data_dir=DATA_DIR, test_transform=None):
-    """Return the test dataset as an ImageFolder dataset."""
     data_dir = Path(data_dir)
     test_transform = test_transform or get_transform()
     test_dataset = datasets.ImageFolder(data_dir / 'test', transform=test_transform)
     return test_dataset
 
 def describe_dataset(dataset):
-    """Print classes, size and the shape of the first item."""
     print(f'Classes:          {dataset.classes}')
     print(f'Class to index:   {dataset.class_to_idx}')
     print(f'Number of images: {len(dataset)}')

@@ -4,7 +4,6 @@ import torch.nn.functional as F
 
 
 def grad_cam(model, image, target_class=None, layer=None):
-    """Return (heatmap as HxW numpy array in [0, 1], class used) for one normalised image tensor (3, H, W)."""
     layer = layer or model.layer4[-1]
     store = {}
 

@@ -13,10 +13,9 @@ deepLearning/
 │   ├── train.py          # training loop + evaluate, saves the best epoch (by val loss)
 │   ├── utils.py          # small helpers (set_seed, denormalise, list_images, ...)
 │   └── checks.py         # data sanity checks (samples, balance, duplicates, ...)
-├── notebooks/            # thin notebooks that import from src/ and run things
+├── notebooks/            # collab notebook
 │   └── final_project.ipynb
 ├── results/              # training histories (JSON, one file per configuration, 3 seeds each)
-├── data/                 # downloaded at runtime, not in git
 └── pyproject.toml
 ```
 

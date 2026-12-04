@@ -7,7 +7,6 @@ from sklearn.metrics import (accuracy_score, f1_score,
 
 
 def predict(model, loader, device):
-    """Return (y_true, y_pred) as numpy arrays for all images in `loader`."""
     model.eval()
     y_true, y_pred = [], []
     with torch.no_grad():
@@ -20,7 +19,6 @@ def predict(model, loader, device):
 
 
 def compute_metrics(y_true, y_pred, class_names):
-    """Return a dict with accuracy, macro F1, per-class precision/recall/F1/support and the confusion matrix."""
     labels = list(range(len(class_names)))
     accuracy = accuracy_score(y_true, y_pred)
     macro_f1 = f1_score(y_true, y_pred, labels=labels, average='macro', zero_division=0)
@@ -38,7 +36,6 @@ def compute_metrics(y_true, y_pred, class_names):
 
 
 def plot_confusion_matrix(cm, class_names, ax=None):
-    """Plot a confusion matrix, normalised per true class (each row sums to 1), with counts in the cells."""
     if ax is None:
         fig, ax = plt.subplots(figsize=(7, 6))
     cm_normalized = cm.astype(float) / cm.sum(axis=1, keepdims=True)
